@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shop | NEXORA</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">NEXORA</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="shop.html">Shop</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+
+        <div class="header-buttons">
+            <a href="login.html">Login</a>
+            <a href="cart.html">Cart (<span class="cart-count">0</span>)</a>
+        </div>
+    </header>
+
+    <!-- SHOP SECTION -->
+    <section class="shop-section">
+
+        <h1>Our Products</h1>
+        <p>Discover products that match your style and needs.</p>
+
+        <!-- SEARCH BAR -->
+        <div class="shop-search">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search for products..."
+            >
+            <button type="button" onclick="searchProducts()">Search</button>
+        </div>
+
+        <!-- CATEGORY FILTERS -->
+        <div class="category-filters">
+            <button onclick="filterProducts('all')">All</button>
+            <button onclick="filterProducts('electronics')">Electronics</button>
+            <button onclick="filterProducts('clothing')">Clothing</button>
+            <button onclick="filterProducts('footwear')">Footwear</button>
+            <button onclick="filterProducts('accessories')">Accessories</button>
+        </div>
+
+        <!-- PRODUCT LIST -->
+        <div class="product-grid" id="productList">
+
+            <div class="product-card" data-category="electronics">
+                <img src="images/headphones.jfif" alt="Wireless Headphones">
+                <h3>Wireless Headphones</h3>
+                <p>₱1,499</p>
+                <a href="product.html?id=headphones" class="btn">View Product</a>
+            </div>
+
+            <div class="product-card" data-category="electronics">
+                <img src="images/watch.jpg" alt="Smart Watch">
+                <h3>Smart Watch</h3>
+                <p>₱2,299</p>
+                <a href="product.html?id=watch" class="btn">View Product</a>
+            </div>
+
+            <div class="product-card" data-category="footwear">
+                <img src="images/sneakers.jpg" alt="Casual Sneakers">
+                <h3>Casual Sneakers</h3>
+                <p>₱1,899</p>
+                <a href="product.html?id=sneakers" class="btn">View Product</a>
+            </div>
+
+            <div class="product-card" data-category="clothing">
+                <img src="images/shirt.jpg" alt="Casual Shirt">
+                <h3>Casual Shirt</h3>
+                <p>₱599</p>
+                <a href="product.html?id=shirt" class="btn">View Product</a>
+            </div>
+
+            <div class="product-card" data-category="accessories">
+                <img src="images/bag.jpg" alt="Everyday Backpack">
+                <h3>Everyday Backpack</h3>
+                <p>₱999</p>
+                <a href="product.html?id=bag" class="btn">View Product</a>
+            </div>
+
+            <div class="product-card" data-category="clothing">
+                <img src="images/hoodie.jpg" alt="Classic Hoodie">
+                <h3>Classic Hoodie</h3>
+                <p>₱1,299</p>
+                <a href="product.html?id=hoodie" class="btn">View Product</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 NEXORA. All Rights Reserved.</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>

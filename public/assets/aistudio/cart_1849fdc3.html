@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | NEXORA</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">NEXORA</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="shop.html">Shop</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+
+        <div class="header-buttons">
+            <a href="login.html">Login</a>
+            <a href="cart.html">Cart (<span class="cart-count">0</span>)</a>
+        </div>
+    </header>
+
+    <!-- Shopping Cart -->
+    <section class="cart-section">
+
+        <h1>My Shopping Cart</h1>
+
+        <div id="cartItems">
+            <p>Your cart is currently empty.</p>
+        </div>
+
+        <div class="cart-summary">
+            <h2>Order Summary</h2>
+
+            <p>
+                Total:
+                <strong id="cartTotal">₱0.00</strong>
+            </p>
+
+            <button class="btn" onclick="checkout()">
+                Proceed to Checkout
+            </button>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 NEXORA. All Rights Reserved.</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
