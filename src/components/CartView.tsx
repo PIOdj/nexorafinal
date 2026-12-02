@@ -1,5 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Lock,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+} from 'lucide-react';
+import type { AuthUser } from '../data/accounts';
+import type { PurchasedOrder } from '../data/orders';
 import { formatPHP } from '../data/products';
 import type { CartItem } from './CartDrawer';
 import type { AppPage } from './Header';
@@ -7,14 +17,20 @@ import { ProductImage } from './ProductImage';
 
 interface CartViewProps {
   items: CartItem[];
+  currentUser: AuthUser | null;
   onUpdateQuantity: (productId: string, variant: string, delta: number) => void;
   onRemoveItem: (productId: string, variant: string) => void;
   onClearCart: () => void;
-  onNavigate: (page: AppPage, options?: { productId?: string }) => void;
+  onOrderPlaced: (order: PurchasedOrder) => void;
+  onNavigate: (
+    page: AppPage,
+    options?: { productId?: string; accountMode?: 'login' | 'signup' | 'forgot' }
+  ) => void;
 }
 
 interface ConfirmedOrder {
   orderNumber: string;
+  trackingCode: string;
   customerName: string;
   paymentMethod: string;
   total: number;
@@ -23,17 +39,57 @@ interface ConfirmedOrder {
 
 export function CartView({
   items,
+  currentUser,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
+  onOrderPlaced,
   onNavigate,
 }: CartViewProps) {
-  const [customerName, setCustomerName] = useState('');
+  const [customerName, setCustomerName] = useState(currentUser?.name ?? '');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'card'>('cod');
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
+
+  if (!currentUser) {
+    return (
+      <section className="max-w-[640px] mx-auto px-4 sm:px-6 py-14 md:py-20">
+        <div className="bg-white border border-black/[0.08] rounded-xl p-8 sm:p-10 text-center">
+          <div className="w-12 h-12 rounded-full bg-[#F3F3F1] border border-black/[0.08] flex items-center justify-center mx-auto">
+            <Lock className="w-5 h-5 text-[#111111]" />
+          </div>
+          <p className="mt-4 text-xs font-medium tracking-[0.12em] uppercase text-[#71717A]">
+            Account Required
+          </p>
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">
+            Log in to buy items
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-[#52525B] leading-relaxed">
+            Please sign in to your NEXORA account to add products to your shopping cart and complete checkout.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('account', { accountMode: 'login' })}
+              className="px-6 py-3 text-sm font-semibold text-white bg-[#111111] hover:bg-[#27272A] rounded-lg transition-colors cursor-pointer"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('account', { accountMode: 'signup' })}
+              className="px-6 py-3 text-sm font-medium text-[#111111] bg-white border border-black/15 hover:border-black/40 rounded-lg transition-colors cursor-pointer"
+            >
+              Sign Up
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const shippingFee = subtotal >= 2000 || subtotal === 0 ? 0 : 99;
@@ -44,12 +100,37 @@ export function CartView({
     if (items.length === 0) return;
 
     const orderNum = `NX-${Math.floor(1000 + Math.random() * 9000)}`;
+    const trackingCode = `TRK-${Math.floor(100000 + Math.random() * 900000)}`;
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
+    const paymentLabel =
+      paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Credit / Debit Card';
+
+    const newOrder: PurchasedOrder = {
+      orderNumber: orderNum,
+      trackingCode,
+      userId: currentUser.id,
+      userEmail: currentUser.email,
+      customerName: customerName.trim(),
+      address: address.trim(),
+      postalCode: postalCode.trim(),
+      phone: phone.trim(),
+      paymentMethod: paymentLabel,
+      createdAt: new Date().toISOString(),
+      items: items.map((item) => ({ ...item })),
+      subtotal,
+      shippingFee,
+      total,
+      stageIndex: 0,
+      courierName: 'NEXORA Express Ground',
+    };
+
+    onOrderPlaced(newOrder);
 
     setConfirmedOrder({
       orderNumber: orderNum,
+      trackingCode,
       customerName: customerName.trim(),
-      paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Credit / Debit Card',
+      paymentMethod: paymentLabel,
       total,
       itemCount: count,
     });
@@ -77,6 +158,12 @@ export function CartView({
 
           <dl className="mt-8 pt-6 border-t border-black/[0.08] text-sm max-w-sm mx-auto space-y-2.5 text-left">
             <div className="flex justify-between">
+              <dt className="text-[#52525B]">Tracking ID</dt>
+              <dd className="font-medium text-[#111111] tabular-nums">
+                {confirmedOrder.trackingCode}
+              </dd>
+            </div>
+            <div className="flex justify-between">
               <dt className="text-[#52525B]">Payment Method</dt>
               <dd className="font-medium text-[#111111]">{confirmedOrder.paymentMethod}</dd>
             </div>
@@ -93,9 +180,19 @@ export function CartView({
               type="button"
               onClick={() => {
                 setConfirmedOrder(null);
-                onNavigate('shop');
+                onNavigate('account');
               }}
               className="px-6 py-3 rounded-lg bg-[#111111] hover:bg-[#27272A] text-white text-sm font-semibold cursor-pointer"
+            >
+              Track in Profile Dashboard
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmedOrder(null);
+                onNavigate('shop');
+              }}
+              className="px-6 py-3 rounded-lg bg-white border border-black/15 hover:border-black/40 text-[#111111] text-sm font-medium cursor-pointer"
             >
               Continue Shopping
             </button>

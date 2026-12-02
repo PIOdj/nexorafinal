@@ -1,13 +1,13 @@
 import { Search, X } from 'lucide-react';
 import {
   CATEGORY_OPTIONS,
-  PRODUCTS,
   type CategorySlug,
   type Product,
 } from '../data/products';
 import { ProductCard } from './ProductCard';
 
 interface ShopViewProps {
+  products: Product[];
   selectedCategory: CategorySlug;
   searchQuery: string;
   onCategoryChange: (category: CategorySlug) => void;
@@ -17,6 +17,7 @@ interface ShopViewProps {
 }
 
 export function ShopView({
+  products,
   selectedCategory,
   searchQuery,
   onCategoryChange,
@@ -26,7 +27,7 @@ export function ShopView({
 }: ShopViewProps) {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredProducts = PRODUCTS.filter((product) => {
+  const filteredProducts = products.filter((product) => {
     const matchesCategory =
       selectedCategory === 'all' || product.category === selectedCategory;
     const matchesSearch =
@@ -116,7 +117,7 @@ export function ShopView({
         </div>
 
         <p className="text-xs sm:text-sm text-[#71717A] tabular-nums">
-          Showing {filteredProducts.length} of {PRODUCTS.length} products
+          Showing {filteredProducts.length} of {products.length} products
         </p>
       </div>
 

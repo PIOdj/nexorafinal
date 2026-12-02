@@ -1,10 +1,15 @@
+import type { AuthUser } from '../data/accounts';
 import type { AppPage } from './Header';
 
 interface FooterProps {
-  onNavigate: (page: AppPage, options?: { category?: string; accountMode?: 'login' | 'signup' | 'forgot' }) => void;
+  currentUser: AuthUser | null;
+  onNavigate: (
+    page: AppPage,
+    options?: { category?: string; accountMode?: 'login' | 'signup' | 'forgot' }
+  ) => void;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ currentUser, onNavigate }: FooterProps) {
   return (
     <footer className="border-t border-black/[0.08] bg-white mt-20">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14">
@@ -67,33 +72,48 @@ export function Footer({ onNavigate }: FooterProps) {
           <div>
             <h3 className="text-sm font-semibold text-[#111111] mb-4">Account</h3>
             <ul className="space-y-2.5 text-sm text-[#52525B]">
+              {currentUser?.role === 'admin' && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('admin')}
+                    className="hover:text-[#111111] font-medium text-[#2563EB] transition-colors cursor-pointer"
+                  >
+                    Admin Dashboard
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('account', { accountMode: 'login' })}
                   className="hover:text-[#111111] transition-colors cursor-pointer"
                 >
-                  Login
+                  {currentUser ? 'Profile Dashboard' : 'Login'}
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('account', { accountMode: 'signup' })}
-                  className="hover:text-[#111111] transition-colors cursor-pointer"
-                >
-                  Sign Up
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('account', { accountMode: 'forgot' })}
-                  className="hover:text-[#111111] transition-colors cursor-pointer"
-                >
-                  Forgot Password
-                </button>
-              </li>
+              {!currentUser && (
+                <>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('account', { accountMode: 'signup' })}
+                      className="hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      Sign Up
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('account', { accountMode: 'forgot' })}
+                      className="hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      Forgot Password
+                    </button>
+                  </li>
+                </>
+              )}
               <li>
                 <button
                   type="button"

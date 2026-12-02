@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { formatPHP, PRODUCTS, type CategorySlug, type Product } from '../data/products';
+import { formatPHP, type CategorySlug, type Product } from '../data/products';
 import type { AppPage } from './Header';
 import { ProductCard } from './ProductCard';
 import { ProductImage } from './ProductImage';
 
 interface HomeViewProps {
+  products: Product[];
   onNavigate: (page: AppPage, options?: { category?: CategorySlug; productId?: string }) => void;
   onSelectProduct: (productId: string) => void;
   onQuickAdd: (product: Product) => void;
@@ -44,13 +45,17 @@ const CATEGORY_CARDS: Array<{
 ];
 
 export function HomeView({
+  products,
   onNavigate,
   onSelectProduct,
   onQuickAdd,
 }: HomeViewProps) {
-  const featuredProducts = PRODUCTS.filter((p) => p.featured);
+  const featuredList = products.filter((p) => p.featured);
+  const featuredProducts =
+    featuredList.length > 0 ? featuredList : products.slice(0, 3);
   const [heroActiveIndex, setHeroActiveIndex] = useState(0);
-  const activeHeroProduct = featuredProducts[heroActiveIndex] || PRODUCTS[0];
+  const safeIndex = heroActiveIndex < featuredProducts.length ? heroActiveIndex : 0;
+  const activeHeroProduct = featuredProducts[safeIndex] || products[0];
 
   return (
     <div>
@@ -88,90 +93,96 @@ export function HomeView({
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectProduct(activeHeroProduct.id)}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#111111] bg-white border border-black/15 hover:border-black/40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
-                >
-                  <span>Inspect {activeHeroProduct.name}</span>
-                </button>
+                {activeHeroProduct && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(activeHeroProduct.id)}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-[#111111] bg-white border border-black/15 hover:border-black/40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
+                  >
+                    <span>Inspect {activeHeroProduct.name}</span>
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Interactive Featured Spotlight Switcher */}
-            <div className="mt-10 pt-6 border-t border-black/[0.08]">
-              <p className="text-xs font-medium text-[#71717A] mb-3">
-                Featured Highlights
-              </p>
-              <div className="grid grid-cols-3 gap-3">
-                {featuredProducts.map((item, idx) => {
-                  const selected = idx === heroActiveIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setHeroActiveIndex(idx)}
-                      className={`text-left p-3 rounded-lg border transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-white border-[#111111] shadow-xs'
-                          : 'bg-transparent border-black/[0.08] hover:border-black/20'
-                      }`}
-                    >
-                      <span className="block text-xs font-medium text-[#111111] truncate">
-                        {item.name}
-                      </span>
-                      <span className="block mt-0.5 text-xs text-[#52525B] tabular-nums">
-                        {formatPHP(item.price)}
-                      </span>
-                    </button>
-                  );
-                })}
+            {featuredProducts.length > 0 && (
+              <div className="mt-10 pt-6 border-t border-black/[0.08]">
+                <p className="text-xs font-medium text-[#71717A] mb-3">
+                  Featured Highlights
+                </p>
+                <div className="grid grid-cols-3 gap-3">
+                  {featuredProducts.slice(0, 3).map((item, idx) => {
+                    const selected = idx === safeIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setHeroActiveIndex(idx)}
+                        className={`text-left p-3 rounded-lg border transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-white border-[#111111] shadow-xs'
+                            : 'bg-transparent border-black/[0.08] hover:border-black/20'
+                        }`}
+                      >
+                        <span className="block text-xs font-medium text-[#111111] truncate">
+                          {item.name}
+                        </span>
+                        <span className="block mt-0.5 text-xs text-[#52525B] tabular-nums">
+                          {formatPHP(item.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Focal Showcase Media Column */}
-          <div className="lg:col-span-6 flex">
-            <div
-              onClick={() => onSelectProduct(activeHeroProduct.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelectProduct(activeHeroProduct.id);
-                }
-              }}
-              tabIndex={0}
-              role="link"
-              aria-label={`View ${activeHeroProduct.name} product page`}
-              className="group relative w-full bg-[#F3F3F1] border border-black/[0.08] rounded-xl overflow-hidden cursor-pointer aspect-[4/3] lg:aspect-auto lg:h-full min-h-[340px]"
-            >
-              <ProductImage
-                src={activeHeroProduct.image}
-                alt={activeHeroProduct.name}
-                categoryLabel={activeHeroProduct.categoryLabel}
-                className="transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs text-white/80">
-                    {activeHeroProduct.categoryLabel} · {activeHeroProduct.availability}
-                  </p>
-                  <h2 className="mt-1 text-lg sm:text-xl font-semibold text-white">
-                    {activeHeroProduct.name}
-                  </h2>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-base font-semibold text-white tabular-nums">
-                    {formatPHP(activeHeroProduct.price)}
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-white/90 group-hover:text-white mt-0.5">
-                    <span>View Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+          {activeHeroProduct && (
+            <div className="lg:col-span-6 flex">
+              <div
+                onClick={() => onSelectProduct(activeHeroProduct.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectProduct(activeHeroProduct.id);
+                  }
+                }}
+                tabIndex={0}
+                role="link"
+                aria-label={`View ${activeHeroProduct.name} product page`}
+                className="group relative w-full bg-[#F3F3F1] border border-black/[0.08] rounded-xl overflow-hidden cursor-pointer aspect-[4/3] lg:aspect-auto lg:h-full min-h-[340px]"
+              >
+                <ProductImage
+                  src={activeHeroProduct.image}
+                  alt={activeHeroProduct.name}
+                  categoryLabel={activeHeroProduct.categoryLabel}
+                  className="transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 flex items-end justify-between gap-4">
+                  <div>
+                    <p className="text-xs text-white/80">
+                      {activeHeroProduct.categoryLabel} · {activeHeroProduct.availability}
+                    </p>
+                    <h2 className="mt-1 text-lg sm:text-xl font-semibold text-white">
+                      {activeHeroProduct.name}
+                    </h2>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-base font-semibold text-white tabular-nums">
+                      {formatPHP(activeHeroProduct.price)}
+                    </p>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-white/90 group-hover:text-white mt-0.5">
+                      <span>View Details</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

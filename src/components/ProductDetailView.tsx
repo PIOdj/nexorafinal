@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Check, Lock, Minus, Plus, ShoppingBag } from 'lucide-react';
 import {
   formatPHP,
-  PRODUCTS,
   type CategorySlug,
   type Product,
 } from '../data/products';
@@ -12,34 +11,45 @@ import { ProductImage } from './ProductImage';
 
 interface ProductDetailViewProps {
   product: Product;
-  onNavigate: (page: AppPage, options?: { category?: CategorySlug }) => void;
+  products: Product[];
+  isAuthenticated: boolean;
+  onNavigate: (
+    page: AppPage,
+    options?: { category?: CategorySlug; accountMode?: 'login' | 'signup' | 'forgot' }
+  ) => void;
   onSelectProduct: (productId: string) => void;
   onAddToCart: (product: Product, quantity: number, variant: string) => void;
 }
 
 export function ProductDetailView({
   product,
+  products,
+  isAuthenticated,
   onNavigate,
   onSelectProduct,
   onAddToCart,
 }: ProductDetailViewProps) {
-  const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
+  const [selectedVariant, setSelectedVariant] = useState(
+    product.variants[0] || 'Standard'
+  );
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
   // Reset local variant/quantity state whenever the user navigates to a different product
   useEffect(() => {
-    setSelectedVariant(product.variants[0]);
+    setSelectedVariant(product.variants[0] || 'Standard');
     setQuantity(1);
     setJustAdded(false);
   }, [product]);
 
-  const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
+  const relatedProducts = products.filter((p) => p.id !== product.id).slice(0, 3);
 
   const handleAdd = () => {
     onAddToCart(product, quantity, selectedVariant);
-    setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 1800);
+    if (isAuthenticated) {
+      setJustAdded(true);
+      window.setTimeout(() => setJustAdded(false), 1800);
+    }
   };
 
   return (
@@ -86,7 +96,15 @@ export function ProductDetailView({
               {product.categoryLabel}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#16A34A] font-medium">{product.availability}</span>
+            <span
+              className={`font-medium ${
+                product.availability === 'In Stock'
+                  ? 'text-[#16A34A]'
+                  : 'text-[#B45309]'
+              }`}
+            >
+              {product.availability}
+            </span>
           </div>
 
           <h1
@@ -169,7 +187,12 @@ export function ProductDetailView({
                   : 'bg-[#111111] hover:bg-[#27272A] text-white'
               }`}
             >
-              {justAdded ? (
+              {!isAuthenticated ? (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>Log in to Buy · {formatPHP(product.price * quantity)}</span>
+                </>
+              ) : justAdded ? (
                 <>
                   <Check className="w-4 h-4" />
                   <span>Added to Cart</span>
@@ -182,6 +205,19 @@ export function ProductDetailView({
               )}
             </button>
           </div>
+
+          {!isAuthenticated && (
+            <p className="mt-3 text-xs text-[#71717A]">
+              You must be logged in to purchase items.{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('account', { accountMode: 'login' })}
+                className="text-[#111111] underline underline-offset-4 hover:text-[#2563EB] cursor-pointer"
+              >
+                Log in or sign up
+              </button>
+            </p>
+          )}
 
           {/* Specifications Table */}
           <div className="mt-8 pt-6 border-t border-black/[0.08]">
@@ -206,37 +242,39 @@ export function ProductDetailView({
       </div>
 
       {/* Other Products Section — each links to its own Product Detail page */}
-      <section className="mt-20 pt-14 border-t border-black/[0.08]">
-        <div className="flex items-end justify-between gap-4 mb-8">
-          <div>
-            <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#71717A]">
-              Keep Exploring
-            </p>
-            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111111]">
-              More from NEXORA
-            </h2>
+      {relatedProducts.length > 0 && (
+        <section className="mt-20 pt-14 border-t border-black/[0.08]">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#71717A]">
+                Keep Exploring
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111111]">
+                More from NEXORA
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('shop')}
+              className="text-sm font-medium text-[#111111] hover:text-[#2563EB] transition-colors cursor-pointer"
+            >
+              Browse All
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('shop')}
-            className="text-sm font-medium text-[#111111] hover:text-[#2563EB] transition-colors cursor-pointer"
-          >
-            Browse All
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {relatedProducts.map((related) => (
-            <ProductCard
-              key={related.id}
-              product={related}
-              onSelectProduct={onSelectProduct}
-              onQuickAdd={(item) => onAddToCart(item, 1, item.variants[0])}
-            />
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {relatedProducts.map((related) => (
+              <ProductCard
+                key={related.id}
+                product={related}
+                onSelectProduct={onSelectProduct}
+                onQuickAdd={(item) => onAddToCart(item, 1, item.variants[0])}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
